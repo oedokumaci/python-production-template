@@ -37,7 +37,7 @@ for license in licenses:
         project_description="Testing this great template",
         author_fullname="Oral Ersoy Dokumaci",
         author_username="oedokumaci",
-        author_email="oral.ersoy.dokumaci@gmail.com",
+        author_email="13405528+oedokumaci@users.noreply.github.com",
         copyright_license=license,
         copyright_holder="Oral Ersoy Dokumaci",
         copyright_date="2025",

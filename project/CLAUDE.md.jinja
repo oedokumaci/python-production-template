@@ -15,13 +15,13 @@ This file provides guidance for AI assistants working on this codebase.
 ## Quick Reference
 
 ```bash
-uvx --from taskipy task setup        # Install dependencies
-uvx --from taskipy task run          # Run the application
-uvx --from taskipy task fix          # Auto-format + lint fix
-uvx --from taskipy task ci           # Run all CI checks (format, lint, typecheck, test)
-uvx --from taskipy task test         # Run tests
-uvx --from taskipy task docs         # Serve docs locally
-uvx --from taskipy task changelog    # Update changelog (for releases)
+uv run task setup        # Install dependencies
+uv run task run          # Run the application
+uv run task fix          # Auto-format + lint fix
+uv run task ci           # Run all CI checks (format, lint, typecheck, test)
+uv run task test         # Run tests
+uv run task docs         # Serve docs locally
+uv run task changelog    # Update changelog (for releases)
 ```
 
 ## Standard Workflow
@@ -29,7 +29,7 @@ uvx --from taskipy task changelog    # Update changelog (for releases)
 1. **Explore** - Read relevant code first
 2. **Plan** - Ask clarifying questions for architectural changes
 3. **Test First** - Write failing test, then minimal code to pass, then refactor
-4. **Verify** - `uvx --from taskipy task fix && uvx --from taskipy task ci`
+4. **Verify** - `uv run task fix && uv run task ci`
 
 **Ask before:** Adding dependencies, changing public API, modifying structure.
 
@@ -42,8 +42,8 @@ Each Claude Code session is independent — there is no built-in multi-phase pip
 ```bash
 git switch -c feat/my-feature             # 1. Create feature branch
 # write code and tests                    # 2. Implement changes
-uvx --from taskipy task fix               # 3. Auto-format + lint fix
-uvx --from taskipy task ci                # 4. Run all checks
+uv run task fix               # 3. Auto-format + lint fix
+uv run task ci                # 4. Run all checks
 git add . && git commit -m "feat: ..."    # 5. Commit (Angular convention)
 git rebase -i main                        # 6. (Optional) Clean up commits
 git push -u origin feat/my-feature        # 7. Push branch
@@ -54,7 +54,7 @@ gh pr create                              # 8. Create pull request
 
 ```bash
 git checkout main && git pull                           # 1. Update main
-uvx --from taskipy task changelog                       # 2. Update CHANGELOG.md
+uv run task changelog                       # 2. Update CHANGELOG.md
 # update __version__ in src/{{ python_package_import_name }}/__init__.py (hatch reads version from here)
 git add . && git commit -m "chore: Release vX.Y.Z"     # 3. Commit release
 git push && git tag vX.Y.Z && git push --tags           # 4. Tag and push

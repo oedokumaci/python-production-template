@@ -127,13 +127,13 @@ test = [
 ## Tasks
 
 Tasks are defined in `pyproject.toml` using [taskipy](https://github.com/taskipy/taskipy).
-Run tasks with `uvx --from taskipy task <name>`.
+Run tasks with `uv run task <name>`.
 
 !!! tip "Shell Alias"
     For convenience, you can add an alias to your shell configuration (e.g., `~/.zshrc` or `~/.bashrc`):
 
     ```bash
-    alias t='uvx --from taskipy task'
+    alias t='uv run task'
     ```
 
     Then run tasks with just `t <name>`, e.g., `t fix`, `t test`, `t ci`.
@@ -141,7 +141,7 @@ Run tasks with `uvx --from taskipy task <name>`.
 List all available tasks:
 
 ```bash
-uvx --from taskipy task --list
+uv run task --list
 ```
 
 Available tasks:
@@ -197,7 +197,7 @@ The hooks run:
 The first thing you should run when entering your repository is:
 
 ```bash
-uvx --from taskipy task setup
+uv run task setup
 ```
 
 This will install the project's dependencies in a virtual environment (`.venv/`).
@@ -214,13 +214,13 @@ git switch -c feat/my-feature
 # (edit files in src/your_package and tests/)
 
 # 3. Run your application
-uvx --from taskipy task run
+uv run task run
 
 # 4. Auto-format and lint-fix
-uvx --from taskipy task fix
+uv run task fix
 
 # 5. Run all CI checks
-uvx --from taskipy task ci
+uv run task ci
 
 # 6. Commit your changes (Angular convention)
 git add .
@@ -247,7 +247,7 @@ git checkout main
 git pull
 
 # 2. Update the changelog (auto-determines version from commits)
-uvx --from taskipy task changelog
+uv run task changelog
 
 # 3. Review the generated changelog, edit if needed
 
@@ -275,7 +275,7 @@ gh release create vX.Y.Z --generate-notes
 The CI checks are started with:
 
 ```bash
-uvx --from taskipy task ci
+uv run task ci
 ```
 
 This runs format checking, linting, type checking, and tests.
@@ -283,9 +283,9 @@ This runs format checking, linting, type checking, and tests.
 For individual checks:
 
 ```bash
-uvx --from taskipy task lint      # linting with auto-fix
-uvx --from taskipy task typecheck # type checking only
-uvx --from taskipy task test      # run tests
+uv run task lint      # linting with auto-fix
+uv run task typecheck # type checking only
+uv run task test      # run tests
 ```
 
 ### Linting
@@ -318,7 +318,7 @@ result = data_dict.get(key, None).value  # ty: ignore[ID]
 Run the test suite with:
 
 ```bash
-uvx --from taskipy task test
+uv run task test
 ```
 
 Behind the scenes, it uses [`pytest`](https://docs.pytest.org/en/stable/) and plugins to collect and run the tests, and output a report.
@@ -326,7 +326,7 @@ Behind the scenes, it uses [`pytest`](https://docs.pytest.org/en/stable/) and pl
 For tests with coverage:
 
 ```bash
-uvx --from taskipy task test_cov
+uv run task test_cov
 ```
 
 ## Profiling
@@ -335,11 +335,11 @@ Profile your module with various tools:
 
 ```bash
 # CPU, memory, and GPU profiling with Scalene
-uvx --from taskipy task profile
+uv run task profile
 
 # Memory profiling with Memray
-uvx --from taskipy task profile_memory
-uvx --from taskipy task profile_memory_report  # Generate flamegraph
+uv run task profile_memory
+uv run task profile_memory_report  # Generate flamegraph
 ```
 
 These profiling tasks run your module's `__main__.py` entry point.
@@ -355,7 +355,7 @@ Changelogs are absolutely useful when your software is updated regularly, to inf
 Update the changelog with:
 
 ```bash
-uvx --from taskipy task changelog
+uv run task changelog
 ```
 
 This uses [git-changelog](https://github.com/pawamoy/git-changelog) to automatically update the changelog based on your commit messages.
@@ -389,7 +389,7 @@ See the [Releasing](#releasing) section under Workflow for a detailed step-by-st
 
 In short:
 
-1. Update the changelog: `uvx --from taskipy task changelog`
+1. Update the changelog: `uv run task changelog`
 2. Review and edit if needed
 3. Update `__version__` in `src/your_package/__init__.py`
 4. Commit: `git commit -m "chore: Release version X.Y.Z"`
@@ -404,12 +404,12 @@ The documentation is built with [Zensical](https://zensical.org/) and the [mkdoc
 ### Serving
 
 Zensical provides a development server with files watching and live-reload.
-Run `uvx --from taskipy task docs` to serve your documentation on `localhost:8000`.
+Run `uv run task docs` to serve your documentation on `localhost:8000`.
 
 ### Building
 
 Build the documentation with:
 
 ```bash
-uvx --from taskipy task docs_build
+uv run task docs_build
 ```

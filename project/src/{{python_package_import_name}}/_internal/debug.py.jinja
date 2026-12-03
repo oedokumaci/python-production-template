@@ -1,20 +1,9 @@
 from __future__ import annotations
 
-import os
 import platform
 import sys
 from dataclasses import dataclass
 from importlib import metadata
-
-
-@dataclass
-class _Variable:
-    """Dataclass describing an environment variable."""
-
-    name: str
-    """Variable name."""
-    value: str
-    """Variable value."""
 
 
 @dataclass
@@ -35,14 +24,10 @@ class _Environment:
     """Python interpreter name."""
     intp_version: str
     """Python interpreter version."""
-    intp_path: str
-    """Path to Python executable."""
     platform: str
     """Operating System."""
     packages: list[_Package]
     """Installed packages."""
-    variables: list[_Variable]
-    """Environment variables."""
 
 
 def _interpreter_name_version() -> tuple[str, str]:
@@ -79,16 +64,10 @@ def _get_debug_info() -> _Environment:
     """
     py_name, py_version = _interpreter_name_version()
     packages = ["{{ python_package_distribution_name }}"]
-    variables = [
-        "PYTHONPATH",
-        *[var for var in os.environ if var.startswith("{{ python_package_distribution_name.upper().replace('-', '_') }}")],
-    ]
     return _Environment(
         intp_name=py_name,
         intp_version=py_version,
-        intp_path=sys.executable,
-        platform=platform.platform(),
-        variables=[_Variable(var, val) for var in variables if (val := os.getenv(var))],
+        platform=platform.system(),
         packages=[_Package(pkg, _get_version(pkg)) for pkg in packages],
     )
 
@@ -97,10 +76,7 @@ def _print_debug_info() -> None:
     """Print debug/environment information."""
     info = _get_debug_info()
     print(f"- __System__: {info.platform}")
-    print(f"- __Python__: {info.intp_name} {info.intp_version} ({info.intp_path})")
-    print("- __Environment variables__:")
-    for var in info.variables:
-        print(f"  - `{var.name}`: `{var.value}`")
+    print(f"- __Python__: {info.intp_name} {info.intp_version}")
     print("- __Installed packages__:")
     for pkg in info.packages:
         print(f"  - `{pkg.name}` v{pkg.version}")

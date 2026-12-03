@@ -9,6 +9,9 @@ on:
     branches:
     - main
 
+permissions:
+  contents: read
+
 concurrency:
   group: {% raw %}${{ github.workflow }}-${{ github.ref }}{% endraw %}
   cancel-in-progress: {% raw %}${{ github.event_name == 'pull_request' }}{% endraw %}
@@ -29,39 +32,41 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       with:
+        persist-credentials: false
         fetch-depth: 0
         fetch-tags: true
 
     - name: Setup Python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
       with:
         python-version: "{{ python_version }}"
 
     - name: Setup uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
       with:
         enable-cache: true
-        cache-dependency-glob: pyproject.toml
+        version: "0.13.6"
+        cache-dependency-glob: uv.lock
 
     - name: Install dependencies
-      run: uvx --from taskipy task setup
+      run: uv sync --locked
 
     - name: Check code formatting
-      run: uvx --from taskipy task format_check
+      run: uv run --locked task format_check
 
     - name: Check code quality (lint)
-      run: uvx --from taskipy task lint_check
+      run: uv run --locked task lint_check
 
     - name: Check types
-      run: uvx --from taskipy task typecheck
+      run: uv run --locked task typecheck
 
     - name: Build documentation
-      run: uvx --from taskipy task docs_build
+      run: uv run --locked task docs_build
 
     - name: Store objects inventory for tests
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
       with:
         name: objects.inv
         path: site/objects.inv
@@ -72,30 +77,32 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       with:
+        persist-credentials: false
         fetch-depth: 0
         fetch-tags: true
 
     - name: Setup Python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
       with:
         python-version: "{{ python_version }}"
 
     - name: Setup uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
       with:
         enable-cache: true
-        cache-dependency-glob: pyproject.toml
+        version: "0.13.6"
+        cache-dependency-glob: uv.lock
 
     - name: Install dependencies
-      run: uvx --from taskipy task setup
+      run: uv sync --locked
 
     - name: Download objects inventory
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
       with:
         name: objects.inv
         path: site/
 
     - name: Run tests
-      run: uvx --from taskipy task test
+      run: uv run --locked task test

@@ -10,19 +10,19 @@ Auto-format and lint code using ruff via taskipy.
 
 ```bash
 # Format + lint with auto-fix (recommended)
-uvx --from taskipy task fix
+uv run task fix
 
 # Format only
-uvx --from taskipy task format
+uv run task format
 
 # Lint with auto-fix only
-uvx --from taskipy task lint
+uv run task lint
 
 # Check formatting without changes (CI mode)
-uvx --from taskipy task format_check
+uv run task format_check
 
 # Check linting without changes (CI mode)
-uvx --from taskipy task lint_check
+uv run task lint_check
 ```
 
 ## What Gets Fixed
@@ -41,7 +41,7 @@ uvx --from taskipy task lint_check
 
 ## Process
 
-1. Run `uvx --from taskipy task fix`
+1. Run `uv run task fix`
 2. Review any remaining issues that couldn't be auto-fixed
 3. Manually address unfixable issues
 4. Run again to verify clean output

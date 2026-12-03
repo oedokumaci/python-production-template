@@ -2,115 +2,64 @@ name: ci
 
 on:
   push:
+    branches:
+    - main
   pull_request:
     branches:
     - main
+  workflow_dispatch:
+    inputs:
+      testing_commit:
+        description: Full commit SHA already pushed to the testing repository's main branch
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 defaults:
   run:
     shell: bash
 
-env:
-  LANG: "en_US.utf-8"
-  LC_ALL: "en_US.utf-8"
-  PYTHONIOENCODING: "UTF-8"
-  PYTHON_VERSIONS: ""
-
 jobs:
-
   test-filenames:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v6
-    - name: Test file names
-      run: bash tests/test_filenames.sh
-
-  test-licenses:
-    runs-on: ubuntu-latest
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v6
-    - name: Configure Git
-      run: |
-        git config --global init.defaultBranch main
-        git config --global user.email "oral.ersoy.dokumaci@gmail.com"
-        git config --global user.name "oedokumaci"
-    - name: Setup Python
-      uses: actions/setup-python@v6
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       with:
-        python-version: "3.13"
-    - name: Setup uv
-      uses: astral-sh/setup-uv@v7
-    - name: Test licenses
-      run: uv run --with jinja2 --with pyyaml --with reuse python tests/test_licenses.py
+        persist-credentials: false
+    - run: bash tests/test_filenames.sh
 
   test-project:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
     steps:
-    - name: Checkout
-      uses: actions/checkout@v6
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       with:
         fetch-depth: 0
-        fetch-tags: true
-
-    - name: Configure Git
+        persist-credentials: false
+    - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      with:
+        version: "0.13.6"
+        cache-dependency-glob: requirements.txt
+    - name: Install template tools
+      run: make setup
+    - name: Test licenses and extension lookups
       run: |
-        git config --global init.defaultBranch main
-        git config --global user.email "oral.ersoy.dokumaci@gmail.com"
-        git config --global user.name "oedokumaci"
-
-    - name: Setup Python
-      uses: actions/setup-python@v6
-      with:
-        python-version: "3.13"
-
-    - name: Setup uv
-      uses: astral-sh/setup-uv@v7
-      with:
-        enable-cache: true
-        cache-dependency-glob: project/pyproject.toml.jinja
-
-    - name: Install Copier
-      env:
-        PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
-      run: uv tool install copier --with copier-templates-extensions
-
+        .venv/bin/python -m unittest discover -s tests -p 'test_*.py'
     - name: Test project generation and workflow
-      run: bash tests/test_project.sh
+      run: PATH="$PWD/.venv/bin:$PATH" bash tests/test_project.sh
 
-  test-project-ci:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  check-testing-commit:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 22
     steps:
-    - name: Checkout
-      uses: actions/checkout@v6
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       with:
-        fetch-depth: 0
-        fetch-tags: true
-
-    - name: Configure Git
-      run: |
-        git config --global init.defaultBranch main
-        git config --global user.email "oral.ersoy.dokumaci@gmail.com"
-        git config --global user.name "oedokumaci"
-
-    - name: Setup Python
-      uses: actions/setup-python@v6
-      with:
-        python-version: "3.13"
-
-    - name: Setup uv
-      uses: astral-sh/setup-uv@v7
-      with:
-        enable-cache: true
-        cache-dependency-glob: project/pyproject.toml.jinja
-
-    - name: Install Copier
-      run: uv tool install copier --with copier-templates-extensions
-
-    - name: Trigger and wait project's own CI
+        persist-credentials: false
+    - name: Check the pushed commit's workflow
       env:
-        GH_TOKEN: ${{ secrets.TESTING_PUSH_TOKEN }}
-      run: bash tests/wait_ci.sh
+        GH_TOKEN: ${{ github.token }}
+        TESTING_COMMIT: ${{ inputs.testing_commit }}
+      run: python3 tests/wait_ci.py "$TESTING_COMMIT"

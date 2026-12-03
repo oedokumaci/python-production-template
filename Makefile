@@ -23,9 +23,6 @@ format:
 gen generate:
 	@bash -c 'source tests/helpers.sh && generate ${PWD} tests/tmp'
 
-reset-history: gen
-	@bash tests/reset_history.sh
-
 release:
 	@test -n "$(version)" || { echo "error: usage: make release version=x.y.z" >&2; exit 1; }
 	@git add CHANGELOG.md
@@ -35,16 +32,17 @@ release:
 	@git push --tags
 
 setup:
-	@uv venv --seed
-	@uv pip install -r requirements.txt
+	@uv venv --python 3.13 --allow-existing
+	@uv pip sync --require-hashes requirements.txt
 
-test: cleantests
+test:
 	@bash tests/test_filenames.sh
-	@bash tests/test_project.sh
-	@.venv/bin/python tests/test_licenses.py
+	@PATH="$(CURDIR)/.venv/bin:$$PATH" bash tests/test_project.sh
+	@.venv/bin/python -m unittest discover -s tests -p 'test_*.py'
 
+wait-ci: export TESTING_COMMIT = $(value COMMIT)
 wait-ci:
-	@bash tests/wait_ci.sh
+	@python3 tests/wait_ci.py "$$TESTING_COMMIT"
 
 DUTIES = \
 	test-changelog \

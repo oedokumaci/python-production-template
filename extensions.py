@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import unicodedata
@@ -9,12 +10,20 @@ from copier_templates_extensions import ContextHook
 from jinja2.ext import Extension
 
 
+def _git_config(key: str, default: str) -> str:
+    try:
+        result = subprocess.run(["git", "config", "--get", key], check=True, capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return default
+    return result.stdout.strip() or default
+
+
 def git_user_name(default: str) -> str:
-    return subprocess.getoutput("git config user.name").strip() or default
+    return _git_config("user.name", default)
 
 
 def git_user_email(default: str) -> str:
-    return subprocess.getoutput("git config user.email").strip() or default
+    return _git_config("user.email", default)
 
 
 def slugify(value, separator="-"):
@@ -47,54 +56,55 @@ class GitHubIDsforGiscusExtension(ContextHook):
     category_placeholder = "REPLACE WITH DISCUSSION CATEGORY ID"
     update = False
     query = """
-    {
-        repository(owner: "%(owner)s", name: "%(name)s") {
-            discussionCategories(first: 100) {
-                nodes {
-                    id
-                    name
-                }
-            }
+    query($owner: String!, $name: String!) {
+        repository(owner: $owner, name: $name) {
+            id
+            discussionCategories(first: 100) { nodes { id name } }
         }
     }
     """
 
-    repo_id: str | None = None
-    category_id: str | None = None
-
     def hook(self, context):
-        try:
-            repository_namespace = context["repository_namespace"]
-            repository_name = context["repository_name"]
-        except KeyError:
+        owner = context.get("repository_namespace")
+        name = context.get("repository_name")
+        if owner is None or name is None:
             return
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", owner):
+            raise ValueError("Invalid GitHub repository owner")
+        if name in {".", ".."} or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", name):
+            raise ValueError("Invalid GitHub repository name")
 
-        if self.repo_id is None:
-            command = f"gh api repos/{repository_namespace}/{repository_name} --jq .node_id"
+        if getattr(self, "_repository", None) != (owner, name):
+            self._repository = (owner, name)
+            self.repo_id = self.repo_placeholder
+            self.category_id = self.category_placeholder
             try:
-                process = subprocess.run(
-                    command, shell=True, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+                result = subprocess.run(
+                    [
+                        "gh",
+                        "api",
+                        "--hostname",
+                        "github.com",
+                        "graphql",
+                        "-f",
+                        f"query={self.query}",
+                        "-f",
+                        f"owner={owner}",
+                        "-f",
+                        f"name={name}",
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
                 )
-            except subprocess.CalledProcessError:
-                self.repo_id = self.repo_placeholder
-            else:
-                self.repo_id = process.stdout.strip() or self.repo_placeholder
+                repository = json.loads(result.stdout)["data"]["repository"] or {}
+                self.repo_id = repository.get("id") or self.repo_placeholder
+                for category in repository.get("discussionCategories", {}).get("nodes", []):
+                    if category["name"] == "Documentation":
+                        self.category_id = category["id"]
+                        break
+            except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+                pass  # Giscus is optional, including when generating offline.
         context["giscus_repo_id"] = self.repo_id
-
-        if self.category_id is None:
-            jq_filter = (
-                "--jq '.data.repository.discussionCategories.nodes[] | select(.name == \"Documentation\") | .id'"
-            )
-            command = f"gh api graphql -f query='{self.query}' {jq_filter}" % {
-                "owner": repository_namespace,
-                "name": repository_name,
-            }
-            try:
-                process = subprocess.run(
-                    command, shell=True, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
-                )
-            except subprocess.CalledProcessError:
-                self.category_id = self.category_placeholder
-            else:
-                self.category_id = process.stdout.strip() or self.category_placeholder
         context["giscus_discussion_category_id"] = self.category_id

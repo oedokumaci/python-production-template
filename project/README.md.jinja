@@ -61,9 +61,9 @@ uv sync
 4. **Run quality checks**
 
     ```bash
-    uvx --from taskipy task format  # Auto-format code
-    uvx --from taskipy task ci      # Run all quality checks (format, lint, types, test)
-    uvx --from taskipy task test    # Run test suite only
+    uv run task format  # Auto-format code
+    uv run task ci      # Run all quality checks (format, lint, types, test)
+    uv run task test    # Run test suite only
     ```
 
 5. **Open a Pull Request** — prefer **rebase merge** to keep a clean history
@@ -76,11 +76,11 @@ After merging PRs:
 git switch main
 git pull
 
-uvx --from taskipy task changelog   # Update CHANGELOG.md with new entries
+uv run task changelog   # Update CHANGELOG.md with new entries
 
 # Check the changelog for the new version (x.y.z), then:
-uvx --from taskipy task release -- x.y.z
+uv run task release -- x.y.z
 
 # Verify the updated documentation locally:
-uvx --from taskipy task docs
+uv run task docs
 ```

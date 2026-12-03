@@ -15,7 +15,7 @@ Perform a full release for this project.
    ```
 2. Run the changelog task to auto-determine the next version:
    ```bash
-   uvx --from taskipy task changelog
+   uv run task changelog
    ```
 3. Read `CHANGELOG.md` and extract the new version number from the latest heading.
 4. Present the changelog diff to the user for review. **Wait for user approval before continuing.**

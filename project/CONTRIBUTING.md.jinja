@@ -10,7 +10,7 @@ Fork and clone the repository, then:
 
 ```bash
 cd {{ repository_name }}
-uvx --from taskipy task setup
+uv run task setup
 ```
 
 > NOTE: If it fails for some reason, you'll need to install [uv](https://github.com/astral-sh/uv) manually.
@@ -27,11 +27,11 @@ uvx --from taskipy task setup
 > powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 > ```
 >
-> Now you can try running `uvx --from taskipy task setup` again, or simply `uv sync`.
+> Now you can try running `uv run task setup` again, or simply `uv sync`.
 
 You now have the dependencies installed.
 
-Run `uvx --from taskipy task --list` to see all the available tasks!
+Run `uv run task --list` to see all the available tasks!
 {% if include_notebooks %}
 
 ## Notebooks
@@ -59,7 +59,7 @@ See `notebooks/README.md` for more details.
 ## Tasks
 
 Tasks are defined in `pyproject.toml` using [taskipy](https://github.com/taskipy/taskipy).
-Run tasks with `uvx --from taskipy task <name>`. List all available tasks with `uvx --from taskipy task --list`.
+Run tasks with `uv run task <name>`. List all available tasks with `uv run task --list`.
 
 ## Development
 
@@ -68,10 +68,10 @@ Run tasks with `uvx --from taskipy task <name>`. List all available tasks with `
 
 **Before committing:**
 
-1. run `uvx --from taskipy task fix` to auto-format and lint-fix the code
-1. run `uvx --from taskipy task ci` to run all checks (fix any warning)
+1. run `uv run task fix` to auto-format and lint-fix the code
+1. run `uv run task ci` to run all checks (fix any warning)
 1. if you updated the documentation or the project dependencies:
-    1. run `uvx --from taskipy task docs`
+    1. run `uv run task docs`
     1. go to http://localhost:8000 and check that everything looks good
 1. follow our [commit message convention](#commit-message-convention)
 
@@ -94,7 +94,7 @@ After merging PRs, release from `main`:
 ```bash
 git checkout main
 git pull
-uvx --from taskipy task changelog      # auto-update CHANGELOG.md
+uv run task changelog      # auto-update CHANGELOG.md
 # review CHANGELOG.md and edit if needed
 # update __version__ in src/{{ python_package_import_name }}/__init__.py (hatch reads version from here)
 git add .

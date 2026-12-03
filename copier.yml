@@ -21,10 +21,10 @@ _tasks:
 - "echo 'Installing dependencies...'"
 - "uv sync"
 - "echo 'Installing pre-commit hooks...'"
-- "uvx pre-commit install"
+- "uv run --locked pre-commit install"
 - "echo ''"
 - "echo 'Project successfully generated!'"
-- "echo 'Run `uvx --from taskipy task --list` to show the available tasks.'"
+- "echo 'Run `uv run task --list` to show the available tasks.'"
 
 # PROMPT --------------------------------
 project_name:

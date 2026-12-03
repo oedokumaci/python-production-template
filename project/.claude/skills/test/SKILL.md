@@ -10,10 +10,10 @@ Run the project's test suite with pytest via taskipy.
 
 ```bash
 # Run full test suite with coverage
-uvx --from taskipy task test
+uv run task test
 
 # Run tests without coverage (faster)
-uvx --from taskipy task test_no_cov
+uv run task test_no_cov
 
 # Run specific test file
 uv run pytest tests/test_specific.py

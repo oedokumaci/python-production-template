@@ -235,7 +235,7 @@ At this point, Copier will generate the project in the specified directory:
 Initialized empty Git repository in /path/to/your/new/project/.git/
 
 Project successfully generated!
-Run `uvx --from taskipy task --list` to show the available tasks.
+Run `uv run task --list` to show the available tasks.
 ```
 
 The project includes an initialized git repository. See the next chapter to learn how to work on this new project.

@@ -50,4 +50,4 @@ if mo.app_meta().mode != "script":
 - Prefix loop variables with underscore (`_name`, `_model`) to avoid cell conflicts
 - Use `pathlib.Path` over `os.path`
 - Use PEP 723 format for dependencies in file headers
-- Run `uvx marimo check <notebook.py>` before delivery
+- Run `uv run --locked marimo check <notebook.py>` before delivery

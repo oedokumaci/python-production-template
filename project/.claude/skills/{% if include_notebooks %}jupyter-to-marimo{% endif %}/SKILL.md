@@ -13,13 +13,13 @@ Convert Jupyter notebooks to marimo format.
 ### Step 1: Convert
 
 ```bash
-uvx marimo convert <notebook.ipynb> -o <notebook.py>
+uv run --locked marimo convert <notebook.ipynb> -o <notebook.py>
 ```
 
 ### Step 2: Validate
 
 ```bash
-uvx marimo check <notebook.py>
+uv run --locked marimo check <notebook.py>
 ```
 
 Fix any reported issues.
@@ -38,7 +38,7 @@ Fix any reported issues.
 ### Step 4: Final Verification
 
 ```bash
-uvx marimo check <notebook.py>
+uv run --locked marimo check <notebook.py>
 ```
 
 Confirm no errors were introduced during cleanup.

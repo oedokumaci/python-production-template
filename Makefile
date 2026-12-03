@@ -31,6 +31,9 @@ release:
 	@git push
 	@git push --tags
 
+lock-tools:
+	@uv pip compile --python-version 3.13 --universal --generate-hashes --no-emit-index-url --no-annotate --no-header requirements.in -o requirements.txt
+
 setup:
 	@uv venv --python 3.13 --allow-existing
 	@uv pip sync --require-hashes requirements.txt

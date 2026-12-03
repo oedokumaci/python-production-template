@@ -172,13 +172,13 @@ Available tasks:
 The project includes pre-commit hooks for code quality. Install them with:
 
 ```bash
-uvx pre-commit install
+uv run --locked pre-commit install
 ```
 
 Run hooks manually on all files:
 
 ```bash
-uvx pre-commit run --all-files
+uv run --locked pre-commit run --all-files
 ```
 
 The hooks run:

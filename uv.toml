@@ -1,0 +1,6 @@
+exclude-newer = "30 days"
+
+# GHSA-3qgw-g8j9-rcg4. Admit the reviewed semver 3.2.0 uploads through November 26.
+# Remove this cutoff once the release clears the normal window (December 27, 2026 UTC).
+[exclude-newer-package]
+semver = "2026-11-26T14:58:00Z"

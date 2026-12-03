@@ -20,13 +20,7 @@ and [Copier](https://github.com/copier-org/copier).
     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
     ```
 
-Then install Copier:
-
-```bash
-uvx copier --with copier-templates-extensions
-```
-
-Then you can clone the repository, enter it and set it up with:
+Clone the repository and install its hash-locked generator tools:
 
 ```bash
 git clone https://github.com/oedokumaci/python-production-template
@@ -56,4 +50,8 @@ Run `make setup` and `make test` from the repository root. Generation tests crea
 
 To check a commit already pushed to `oedokumaci-testing` on `main`, run `make wait-ci COMMIT=<full-commit-sha>`. The same read-only check is available from the CI workflow's manual dispatch. It waits up to 20 minutes for that commit's push run.
 
-Edit `requirements.in` when changing the generator's tools, then refresh the hash-locked installation file with `uv pip compile --python-version 3.13 --universal --generate-hashes --no-emit-index-url --no-annotate --no-header requirements.in -o requirements.txt`. Generated projects create `uv.lock` during setup. Commit it with `pyproject.toml` so CI uses the same resolved versions.
+## Updating generator dependencies
+
+Edit `requirements.in`, run `make lock-tools`, then commit the updated hash-locked `requirements.txt`. `uv.toml` applies a 30-day cooldown to registry uploads during resolution. `make setup` installs the recorded versions and verifies their hashes. To update an existing tool, add `--upgrade-package NAME` to the compile command shown by `make -n lock-tools`.
+
+For an urgent advisory, set a minimum fixed version in `requirements.in`. Add just that package to `[exclude-newer-package]` in `uv.toml`, using a UTC timestamp immediately after the reviewed release artifacts were uploaded. Record the advisory and the date the release clears 30 days. Recompile, inspect the lock and run `make test`. Remove the exception after that date so future versions can resolve normally. The existing semver entry is an example of a bounded exception.

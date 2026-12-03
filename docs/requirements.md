@@ -44,5 +44,5 @@ uv python install 3.X  # Replace X with your desired version, e.g., 3.12
 Then generate a project with:
 
 ```bash
-uvx --with copier-templates-extensions copier copy --trust "gh:oedokumaci/python-production-template" /path/to/your/new/project
+uvx --python 3.13 --with-requirements https://raw.githubusercontent.com/oedokumaci/python-production-template/main/requirements.txt copier copy --trust "gh:oedokumaci/python-production-template" /path/to/your/new/project
 ```

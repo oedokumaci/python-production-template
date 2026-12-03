@@ -11,7 +11,7 @@ Example: the template fixed a bug in a configuration file. You don't want to app
 To update your project, go into its directory and run:
 
 ```bash
-uvx --with copier-templates-extensions copier update --trust --defaults
+uvx --python 3.13 --with-requirements https://raw.githubusercontent.com/oedokumaci/python-production-template/main/requirements.txt copier update --trust --defaults
 ```
 
 Your repository must be clean (no modified files) when running this command.

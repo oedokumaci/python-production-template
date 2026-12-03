@@ -56,7 +56,14 @@ uv run marimo edit --sandbox --watch notebooks/my.py
 See `notebooks/README.md` for more details.
 {% endif %}
 
+## Changing dependencies
+
+Use `uv add` to add a dependency and `uv lock --upgrade-package NAME` for a targeted update. Commit `pyproject.toml` and `uv.lock` together. The resolver applies a 30-day cooldown to registry uploads, including transitive dependencies. CI installs the committed lock with `uv sync --locked`.
+
+For an urgent security fix, set a minimum patched version in the dependency declaration or in `tool.uv.constraint-dependencies` for a transitive package. Add a package-specific entry in `tool.uv.exclude-newer-package` with a UTC timestamp just after the reviewed artifacts were uploaded. Record the advisory and expiry date next to the entry. Update that package's lock, inspect the changes and run `uv run --locked task ci`. Remove the exception once the fixed release is 30 days old so future updates resume the normal cooldown.
+
 ## Tasks
+
 
 Tasks are defined in `pyproject.toml` using [taskipy](https://github.com/taskipy/taskipy).
 Run tasks with `uv run task <name>`. List all available tasks with `uv run task --list`.

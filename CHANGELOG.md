@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
+## [1.1.0](https://github.com/oedokumaci/python-production-template/releases/tag/1.1.0) - 2026-12-03
+
+<small>[Compare with 1.0.1](https://github.com/oedokumaci/python-production-template/compare/1.0.1...1.1.0)</small>
+
+### Dependency updates
+
+- New dependency resolutions in the generator and generated projects use a 30-day cooldown. For an urgent security fix, set a cutoff for the affected package and record when the exception can be removed. The included exception admits the reviewed `semver` 3.2.0 release. It clears the normal window on December 27, 2026.
+- Generator installs verify pinned package hashes. Generated projects create a `uv.lock` during setup and use it in CI. Commit that lockfile when adopting this release.
+
+### Generator and CI
+
+- Repository lookups now validate project identifiers and pass them to GitHub as arguments. Generation tests use a temporary local Git remote.
+- Bug-report diagnostics report the operating system, Python version, and package versions. The generator and generated projects now check type annotations, including those in tests.
+
+### Using this release
+
+Use the same tag for the generator tools and the template source. From a clean generated project, run:
+
+```bash
+uvx --python 3.13 --with-requirements https://raw.githubusercontent.com/oedokumaci/python-production-template/1.1.0/requirements.txt copier update --trust --vcs-ref 1.1.0 --defaults
+```
+
 ## [1.0.1](https://github.com/oedokumaci/python-production-template/releases/tag/1.0.1) - 2026-03-25
 
 <small>[Compare with 1.0.0](https://github.com/oedokumaci/python-production-template/compare/1.0.0...1.0.1)</small>

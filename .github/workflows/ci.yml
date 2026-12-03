@@ -44,6 +44,8 @@ jobs:
         cache-dependency-glob: requirements.txt
     - name: Install template tools
       run: make setup
+    - name: Check generator annotations and types
+      run: make typecheck
     - name: Test licenses and extension lookups
       run: |
         .venv/bin/python -m unittest discover -s tests -p 'test_*.py'

@@ -5,8 +5,10 @@ import re
 import subprocess
 import unicodedata
 from datetime import date
+from typing import Any, cast
 
 from copier_templates_extensions import ContextHook
+from jinja2 import Environment
 from jinja2.ext import Extension
 
 
@@ -26,29 +28,30 @@ def git_user_email(default: str) -> str:
     return _git_config("user.email", default)
 
 
-def slugify(value, separator="-"):
+def slugify(value: object, separator: str = "-") -> str:
     value = unicodedata.normalize("NFKD", str(value)).encode("ascii", "ignore").decode("ascii")
     value = re.sub(r"[^\w\s-]", "", value.lower())
     return re.sub(r"[-_\s]+", separator, value).strip("-_")
 
 
 class GitExtension(Extension):
-    def __init__(self, environment):
+    def __init__(self, environment: Environment) -> None:
         super().__init__(environment)
         environment.filters["git_user_name"] = git_user_name
         environment.filters["git_user_email"] = git_user_email
 
 
 class SlugifyExtension(Extension):
-    def __init__(self, environment):
+    def __init__(self, environment: Environment) -> None:
         super().__init__(environment)
         environment.filters["slugify"] = slugify
 
 
 class CurrentYearExtension(Extension):
-    def __init__(self, environment):
+    def __init__(self, environment: Environment) -> None:
         super().__init__(environment)
-        environment.globals["current_year"] = date.today().year
+        # Jinja infers its globals from the built-ins, but extensions may register any template value.
+        cast("dict[str, object]", environment.globals)["current_year"] = date.today().year
 
 
 class GitHubIDsforGiscusExtension(ContextHook):
@@ -64,7 +67,7 @@ class GitHubIDsforGiscusExtension(ContextHook):
     }
     """
 
-    def hook(self, context):
+    def hook(self, context: dict[str, Any]) -> None:
         owner = context.get("repository_namespace")
         name = context.get("repository_name")
         if owner is None or name is None:

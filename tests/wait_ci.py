@@ -8,7 +8,7 @@ import sys
 import time
 
 
-def wait_for_ci(commit, timeout=1200):
+def wait_for_ci(commit: str, timeout: float = 1200) -> bool:
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("Pass the full 40-character commit SHA pushed to the testing repository")
     deadline = time.monotonic() + timeout

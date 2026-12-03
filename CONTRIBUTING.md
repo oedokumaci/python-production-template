@@ -46,7 +46,7 @@ make docs
 
 ## Testing the generator
 
-Run `make setup` and `make test` from the repository root. Generation tests create a temporary local Git remote and exercise the generated project's quality, documentation and test tasks. They require no GitHub write credentials.
+Run `make setup` and `make test` from the repository root. Use `make typecheck` to check the generator extensions and test helpers directly. The generated project checks annotations and types in both `src/` and `tests/` as part of its CI task. Generation tests create a temporary local Git remote and exercise the generated project's quality, documentation and test tasks. They require no GitHub write credentials.
 
 To check a commit already pushed to `oedokumaci-testing` on `main`, run `make wait-ci COMMIT=<full-commit-sha>`. The same read-only check is available from the CI workflow's manual dispatch. It waits up to 20 minutes for that commit's push run.
 

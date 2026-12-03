@@ -100,7 +100,7 @@ fix = { cmd = "task format && task lint", help = "Format + lint auto-fix" }
 # Quality checks (read-only, for CI)
 format_check = { cmd = "ruff format --config=config/ruff.toml --check {all}", help = "Check code formatting (CI)" }
 lint_check = { cmd = "ruff check --config=config/ruff.toml {all}", help = "Check linting (CI)" }
-typecheck = { cmd = "ty check --config-file=config/ty.toml {src}", help = "Run type checking" }
+typecheck = { cmd = "ty check --config-file=config/ty.toml {all}", help = "Run type checking" }
 test = { cmd = "uv run pytest -c config/pytest.ini {tests} --cov={src} --cov-report=html --cov-report=term", help = "Run tests with coverage" }
 test_no_cov = { cmd = "uv run pytest -c config/pytest.ini {tests}", help = "Run test suite" }
 

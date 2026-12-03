@@ -38,7 +38,11 @@ setup:
 	@uv venv --python 3.13 --allow-existing
 	@uv pip sync --require-hashes requirements.txt
 
-test:
+typecheck:
+	@.venv/bin/ruff check --select ANN --ignore ANN401 extensions.py tests/*.py
+	@.venv/bin/ty check --python .venv --error-on-warning extensions.py tests/*.py
+
+test: typecheck
 	@bash tests/test_filenames.sh
 	@PATH="$(CURDIR)/.venv/bin:$$PATH" bash tests/test_project.sh
 	@.venv/bin/python -m unittest discover -s tests -p 'test_*.py'

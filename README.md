@@ -23,10 +23,13 @@ An AI-native [Copier](https://github.com/copier-org/copier) template for Python 
 
 ## Quick Start
 
-Make sure you have [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/) installed, then:
+Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). These commands use the same commit from `main` for Copier's tools and the template source.
 
 ```bash
-uvx --python 3.13 --with-requirements https://raw.githubusercontent.com/oedokumaci/python-production-template/main/requirements.txt copier copy --trust "gh:oedokumaci/python-production-template" /path/to/your/new/project
+template_repo=https://github.com/oedokumaci/python-production-template
+template_rev=$(git ls-remote "$template_repo" refs/heads/main | cut -f1)
+requirements="https://raw.githubusercontent.com/oedokumaci/python-production-template/$template_rev/requirements.txt"
+uvx --python 3.13 --with-requirements "$requirements" copier copy --trust --vcs-ref "$template_rev" "$template_repo" /path/to/your/new/project
 ```
 
 See the [documentation](https://oedokumaci.github.io/python-production-template) for the full guide.
@@ -36,7 +39,10 @@ See the [documentation](https://oedokumaci.github.io/python-production-template)
 To pull in the latest template changes to an already-generated project:
 
 ```bash
-uvx --python 3.13 --with-requirements https://raw.githubusercontent.com/oedokumaci/python-production-template/main/requirements.txt copier update --trust --defaults
+template_repo=https://github.com/oedokumaci/python-production-template
+template_rev=$(git ls-remote "$template_repo" refs/heads/main | cut -f1)
+requirements="https://raw.githubusercontent.com/oedokumaci/python-production-template/$template_rev/requirements.txt"
+uvx --python 3.13 --with-requirements "$requirements" copier update --trust --vcs-ref "$template_rev" --defaults
 ```
 
 See the [update documentation](https://oedokumaci.github.io/python-production-template/update) for details.

@@ -3,7 +3,10 @@
 To generate a project, run the following command:
 
 ```bash
-uvx --python 3.13 --with-requirements https://raw.githubusercontent.com/oedokumaci/python-production-template/main/requirements.txt copier copy --trust "gh:oedokumaci/python-production-template" /path/to/your/new/project
+template_repo=https://github.com/oedokumaci/python-production-template
+template_rev=$(git ls-remote "$template_repo" refs/heads/main | cut -f1)
+requirements="https://raw.githubusercontent.com/oedokumaci/python-production-template/$template_rev/requirements.txt"
+uvx --python 3.13 --with-requirements "$requirements" copier copy --trust --vcs-ref "$template_rev" "$template_repo" /path/to/your/new/project
 ```
 
 ## Questions

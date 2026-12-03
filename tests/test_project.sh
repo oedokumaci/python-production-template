@@ -16,6 +16,7 @@ echo "             GENERATING PROJECT"
 echo "///////////////////////////////////////////"
 echo
 generate "${PWD}" "${output}"
+.venv/bin/python tests/check_dependency_cooldown.py "$output/uv.lock"
 cd "${output}"
 git remote add origin "$work/origin.git"
 
